@@ -332,3 +332,15 @@ body::after {
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
 }
+
+/* Cinematic investigation lighting — original physical board retained. */
+.cinematic-board { isolation: isolate; }
+.investigation-light { position:absolute; inset:0; pointer-events:none; z-index:2; background:radial-gradient(ellipse 620px 500px at 48% 130px,rgba(255,199,112,.16),transparent 100%),linear-gradient(115deg,rgba(0,0,0,.24),transparent 45%,rgba(0,0,0,.18)); animation: room-reveal 1.8s ease-out both; }
+@keyframes room-reveal { from { opacity:0; } to { opacity:1; } }
+.cork-board-scroll { scrollbar-width:thin; scrollbar-color:#a17b48 #21170f; }
+.cork-board-scroll::-webkit-scrollbar { display:block; width:9px; height:9px; }
+.cork-board-scroll::-webkit-scrollbar-thumb { background:#a17b48; border:2px solid #21170f; border-radius:8px; }
+[id^="folder-"]:focus-visible, .cork-board-scroll:focus-visible { outline:2px solid #e8c442; outline-offset:5px; }
+[id^="folder-"] { transition:filter .25s ease; }
+[id^="folder-"]:hover { filter:brightness(1.13); }
+@media(prefers-reduced-motion:reduce) { .investigation-light { animation:none; } .cinematic-board *, .cinematic-board *::before, .cinematic-board *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
