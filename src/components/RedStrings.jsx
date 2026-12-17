@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 const CONNECTIONS = [
-  { from: 'flip-clock', to: 'coffee-mug', label: 'NIGHT SHIFT' },
-  { from: 'coffee-mug', to: 'dossier-card', label: 'CASE NOTES' },
-  { from: 'coffee-mug', to: 'folder-forensic-lens', label: 'TRACE EVIDENCE' },
-  { from: "profile-card", to: "flip-clock", label: "SUBJECT TIMELINE" },
-  { from: "dossier-card", to: "flip-clock", label: "CASE ALIBI" },
-  { from: "flip-clock", to: "folder-forensic-lens", label: "TIMELINE RECONSTRUCTION" },
-  { from: "flip-clock", to: "skill-cybersecurity", label: "INCIDENT TIME" },
+  { from: "profile-card", to: "dossier-card", label: "SUBJECT RECORD" },
+  { from: "dossier-card", to: "folder-forensic-lens", label: "FORENSIC EVIDENCE" },
+  { from: "folder-forensic-lens", to: "skill-cybersecurity", label: "INVESTIGATION" },
   { from: "folder-quarantine", to: "skill-cybersecurity", label: "SANDBOX VERDICT" },
   { from: "folder-authenti-hire", to: "skill-languages", label: "SCAM CLASSIFIER" },
   { from: "folder-mernverse-os", to: "skill-frameworks", label: "SIMULATION" },
