@@ -453,3 +453,25 @@ body::after {
 .case-file-dialog .paper-texture {min-height:0;}
 @media(max-width:1000px){.case-hero {grid-template-columns:1fr;gap:24px;align-items:start;} .subject-column {max-width:600px;} .case-grid {grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media(max-width:680px){.reimagined-board {padding:22px 18px;} .case-grid,.arsenal-layout {grid-template-columns:1fr;} .subject-papers {grid-template-columns:1fr;} .subject-papers>div {max-width:100%;} .case-intro h1 {font-size:52px;} .case-section {padding:28px 0;} .case-search {width:100%;} .reimagined-board .investigation-threads {display:none;} .reimagined-board #evidence-board>div {grid-template-columns:1fr!important;} .case-file-dialog .paper-texture {padding:32px 16px 20px!important;} }
+
+/* Living investigation room. Motion stays behind the content and never changes layout. */
+.room-atmosphere {position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:1;transition:opacity .65s ease;}
+.lamp-off .room-atmosphere {opacity:0;}
+.room-beam {position:absolute;top:-180px;left:8%;width:84%;height:1000px;transform-origin:50% 0;background:radial-gradient(ellipse at 50% 16%,rgba(255,201,119,.24),rgba(255,173,77,.09) 40%,transparent 72%);animation:lamp-drift 14s ease-in-out infinite alternate;}
+.room-ambient {position:absolute;inset:0;background:linear-gradient(112deg,rgba(8,5,3,.18),transparent 30%,rgba(255,193,113,.065) 50%,transparent 72%,rgba(6,4,2,.22));background-size:140% 100%;animation:ambient-shift 20s ease-in-out infinite alternate;}
+.room-pointer-light {position:absolute;inset:0;background:radial-gradient(380px circle at var(--light-x,50%) var(--light-y,120px),rgba(255,210,147,.14),transparent 100%);opacity:var(--pointer-light-opacity,0);transition:opacity .45s ease;}
+.room-dust {position:absolute;top:0;left:0;right:0;height:min(100%,850px);}
+.room-dust i {position:absolute;left:var(--dust-x);top:var(--dust-y);width:3px;height:3px;border-radius:50%;background:#ffe5b6;box-shadow:0 0 7px #ffe2ac;opacity:0;animation:dust-float var(--dust-duration) ease-in-out var(--dust-delay) infinite;}
+@keyframes lamp-drift {0%{transform:translateX(-6%) rotate(-5deg);opacity:.64}45%{opacity:1}100%{transform:translateX(7%) rotate(5deg);opacity:.84}}
+@keyframes ambient-shift {from{background-position:0 0}to{background-position:100% 0}}
+@keyframes dust-float {0%{transform:translate(0,20px);opacity:0}25%{opacity:.35}70%{opacity:.2}100%{transform:translate(38px,-80px);opacity:0}}
+.case-led {animation:status-breathe 3s ease-in-out infinite;}
+@keyframes status-breathe {0%,100%{box-shadow:0 0 4px #dc6b4d;opacity:.72}50%{box-shadow:0 0 14px #dc6b4d;opacity:1}}
+.reimagined-board .investigation-threads {opacity:.55;}
+.thread-strand .thread-highlight {transition:stroke-width .25s,opacity .25s;}
+.thread-active .thread-highlight {stroke-width:2;opacity:1;stroke-dasharray:6 5;animation:thread-trace 1.4s linear infinite;}
+@keyframes thread-trace {to{stroke-dashoffset:-22}}
+.case-primary span {display:inline-block;animation:arrow-guide 2.8s ease-in-out infinite;}
+@keyframes arrow-guide {0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce) {.room-atmosphere *,.case-led,.case-primary span,.thread-active .thread-highlight{animation:none!important;transition:none!important;} .room-dust,.room-pointer-light{display:none;} }
+@media (hover:none) {.room-pointer-light{display:none;}}
