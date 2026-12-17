@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import PushPin from "./PushPin";
 
@@ -9,17 +9,19 @@ function FlipDigit({ value }) {
   const [previous, setPrevious] = useState(value);
   const [isFlipping, setIsFlipping] = useState(false);
 
+  const last = useRef(value);
   useEffect(() => {
-    if (value !== current) {
-      setPrevious(current);
-      setCurrent(value);
-      setIsFlipping(true);
-      const timer = setTimeout(() => {
-        setIsFlipping(false);
-      }, 400);
-      return () => clearTimeout(timer);
-    }
-  }, [value, current]);
+    if (value === last.current) return;
+    setPrevious(last.current);
+    last.current = value;
+    setCurrent(value);
+    setIsFlipping(true);
+    const timer = setTimeout(() => {
+      setPrevious(value);
+      setIsFlipping(false);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [value]);
 
   return (
     <div className="flip-unit">
@@ -83,7 +85,7 @@ export default function FlipClock() {
     day: "numeric",
   }).toUpperCase();
 
-  const formattedTimezone = "TIMEZONE: GMT+5:30 // SECURE LINK";
+  const formattedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone + " // LOCAL TIME";
 
   return (
     <motion.div
@@ -98,10 +100,10 @@ export default function FlipClock() {
       initial={{ opacity: 0, scale: 0.54, x: "-50%" }}
       animate={{ opacity: 1, scale: 0.58, x: "-50%" }}
       transition={{ delay: 0.35, duration: 0.5 }}
-      whileHover={{ scale: 0.61, y: -3, x: "-50%", transition: { duration: 0.2 } }}
+      whileHover={{ scale: 0.58, x: "-50%" }}
     >
       {/* Push pin mounting */}
-      <div style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", zIndex: 30 }}>
+      <div data-thread-anchor style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", zIndex: 30 }}>
         <PushPin color="red" />
       </div>
 
