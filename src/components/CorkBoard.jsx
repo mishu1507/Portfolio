@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from "react";
-import { MotionConfig } from "framer-motion";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import ProfileCard from "./ProfileCard";
 import ManilaFolder from "./ManilaFolder";
 import EvidenceBoard from "./EvidenceBoard";
@@ -18,6 +18,16 @@ export default function CorkBoard() {
   const [query,setQuery] = useState("");
   const [threads,setThreads] = useState(true);
   const [lamp,setLamp] = useState(true);
+  const room = useRef(null);
+  const [activeEvidence,setActiveEvidence] = useState(null);
+  const moveLight = e => {
+    if(e.pointerType !== "mouse" || !room.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r=room.current.getBoundingClientRect();
+    room.current.style.setProperty("--light-x", (e.clientX-r.left)+"px");
+    room.current.style.setProperty("--light-y", (e.clientY-r.top)+"px");
+    room.current.style.setProperty("--pointer-light-opacity", "1");
+  };
+  const leaveLight = () => room.current?.style.setProperty("--pointer-light-opacity","0");
   const open = useCallback(id=>setOpenFolder(id),[]);
   useEffect(()=>{
     const key=e=>{if(e.key==="Escape")setOpenFolder(null)};
@@ -33,24 +43,25 @@ export default function CorkBoard() {
         <nav aria-label="Portfolio sections">{sections.map(([id,label])=><button key={id} onClick={()=>jump(id)}>{label}</button>)}</nav>
         <div className="case-controls"><button aria-pressed={threads} onClick={()=>setThreads(v=>!v)}>Threads {threads?"ON":"OFF"}</button><button aria-pressed={lamp} onClick={()=>setLamp(v=>!v)}>Lamp {lamp?"ON":"OFF"}</button></div>
       </header>
-      <div className={"cork-texture cinematic-board reimagined-board "+(lamp?"lamp-on":"lamp-off")}>
+      <div ref={room} onPointerMove={moveLight} onPointerLeave={leaveLight} className={"cork-texture cinematic-board reimagined-board "+(lamp?"lamp-on":"lamp-off")}>
         <div className="investigation-light" aria-hidden="true"/>
-        {threads&&<RedStrings/>}
+        <div className="room-atmosphere" aria-hidden="true"><div className="room-beam"/><div className="room-ambient"/><div className="room-pointer-light"/><div className="room-dust">{Array.from({length:16},(_,i)=><i key={i} style={{"--dust-x":((i*37+13)%100)+"%","--dust-y":((i*23+9)%100)+"%","--dust-delay":(-i*1.17)+"s","--dust-duration":(12+i%7)+"s"}}/>)}</div></div>
+        {threads&&<RedStrings activeEvidence={activeEvidence}/>}
         <section id="subject" className="case-hero">
-          <div className="case-intro">
+          <motion.div className="case-intro" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.65,ease:[.22,1,.36,1]}}>
             <div className="case-eyebrow"><span className="case-led"/> ACTIVE INVESTIGATION / PERSONAL ARCHIVE</div>
             <h1>Aditi Borkar<span>.</span></h1>
             <p className="case-subtitle">Cybersecurity · Digital forensics · Systems engineering</p>
             <p>Every system leaves a trace. My work explores how systems operate, how they fail, and how to defend them.</p>
             <button className="case-primary" onClick={()=>jump("cases")}>Explore the evidence <span aria-hidden="true">↓</span></button>
             <div className="case-index"><span>{String(projects.length).padStart(2,"0")} CASE FILES</span><span>PERSONAL DOSSIER</span></div>
-          </div>
+          </motion.div>
           <div className="subject-column"><div className="subject-papers"><ProfileCard/><DossierCard/></div>
           <aside className="prop-shelf" aria-label="Investigation room props"><span className="shelf-label">FIELD DESK / LOCAL TIME</span><FlipClock/><ForensicProps/><div className="shelf-edge"/></aside></div>
         </section>
         <section id="cases" className="case-section">
           <div className="section-heading"><div><span className="case-eyebrow">01 / PROJECT ARCHIVE</span><h2>Evidence files</h2><p>Open a folder to examine the problem, architecture and findings.</p></div><label className="case-search"><span>SEARCH THE ARCHIVE</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Project, technology, case ID…" type="search"/></label></div>
-          <div className="archive-count" aria-live="polite">{visible.length} / {projects.length} FILES</div><div className="case-grid">{visible.map((project,i)=><div className="case-slot" key={project.id} style={{"--case-order":i}}><ManilaFolder project={project} isOpen={openFolder===project.id} onOpen={open}/></div>)}</div>
+          <div className="archive-count" aria-live="polite">{visible.length} / {projects.length} FILES</div><div className="case-grid">{visible.map((project,i)=><motion.div className="case-slot" key={project.id} style={{"--case-order":i}} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{duration:.48,delay:(i%3)*.07}} onHoverStart={()=>setActiveEvidence("folder-"+project.id)} onHoverEnd={()=>setActiveEvidence(null)} onFocus={()=>setActiveEvidence("folder-"+project.id)} onBlur={()=>setActiveEvidence(null)}><ManilaFolder project={project} isOpen={openFolder===project.id} onOpen={open}/></motion.div>)}</div>
           {!visible.length&&<p className="case-empty">No matching evidence. <button onClick={()=>setQuery("")}>Clear search</button></p>}
         </section>
         <section id="arsenal" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">02 / TECHNICAL INTELLIGENCE</span><h2>Skills &amp; methodology</h2></div></div><div className="arsenal-layout"><EvidenceBoard/><CognitivePillars/></div></section>
