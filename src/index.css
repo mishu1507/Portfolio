@@ -407,3 +407,14 @@ body::after {
 @media(max-width:900px) { .case-hero { grid-template-columns:1fr; gap:16px; } .prop-shelf {grid-column:1;} .case-toolbar nav {order:3; width:100%; overflow-x:auto; flex-wrap:nowrap;} .case-toolbar nav button {white-space:nowrap;} }
 @media(max-width:480px) { .case-toolbar {padding:8px 12px; gap:5px;} .case-controls button {font-size:10px;padding:6px;} .case-brand {font-size:11px;} .case-mark {width:30px;height:30px;} .reimagined-board {padding:20px 16px;} .case-hero {padding-top:12px;} .case-intro h1 {font-size:68px;} .subject-papers {gap:36px;} .case-section {padding:32px 0 42px;} .case-grid {gap:38px;} .reimagined-board #evidence-board>div {grid-template-columns:1fr!important;} .reimagined-board #evidence-board {width:270px!important;} .prop-shelf {gap:12px;} }
 @media(prefers-reduced-motion:reduce) { .thread-strand {animation:none;} .case-primary,.investigation-light {transition:none!important;} }
+
+.archive-entry {position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#3b2c1e,#0c0907 70%);padding:24px;color:#332419;}
+.entry-document {width:min(440px,100%);background:repeating-linear-gradient(0deg,#e7d5b3,#e7d5b3 23px,#ddcba9 24px);box-shadow:12px 20px 70px #000b;border:1px solid #c5aa7f;padding:clamp(22px,6vw,48px);position:relative;}
+.entry-document h1 {font-family:Georgia,serif;font-size:clamp(30px,7vw,50px);line-height:1.05;font-weight:normal;margin:28px 0;}
+.entry-kicker {font:11px/1.5 'Courier Prime',monospace;letter-spacing:.1em;}
+.entry-stamp {display:inline-block;margin-top:24px;border:3px double #932d24;color:#932d24;padding:8px;font:bold clamp(18px,5vw,27px) 'Special Elite',monospace;letter-spacing:.08em;}
+.entry-progress {height:3px;background:#ad9475;margin:24px 0 10px;overflow:hidden;}
+.entry-progress span {display:block;height:100%;background:#922d24;}
+.entry-skip {position:absolute;bottom:32px;right:32px;color:#f0d7b3;background:#302219;border:1px solid #a87b52;padding:12px 18px;font:14px 'Courier Prime',monospace;cursor:pointer;}
+/* No stacking context on the canvas: preserve viewport-fixed evidence dialogs. */
+.reimagined-board {isolation:auto;}
