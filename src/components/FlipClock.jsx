@@ -103,7 +103,7 @@ export default function FlipClock() {
       whileHover={{ scale: 0.58, x: "-50%" }}
     >
       {/* Push pin mounting */}
-      <div data-thread-anchor style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", zIndex: 30 }}>
+      <div style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", zIndex: 30 }}>
         <PushPin color="red" />
       </div>
 
