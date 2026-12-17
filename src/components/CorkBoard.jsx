@@ -39,23 +39,23 @@ export default function CorkBoard() {
         <section id="subject" className="case-hero">
           <div className="case-intro">
             <div className="case-eyebrow"><span className="case-led"/> ACTIVE INVESTIGATION / PERSONAL ARCHIVE</div>
-            <h1>Aditi<br/>Borkar<span>.</span></h1>
+            <h1>Aditi Borkar<span>.</span></h1>
             <p className="case-subtitle">Cybersecurity · Digital forensics · Systems engineering</p>
-            <p>Every system leaves a trace. Explore the evidence, follow the connections, and open the case files.</p>
+            <p>Every system leaves a trace. My work explores how systems operate, how they fail, and how to defend them.</p>
             <button className="case-primary" onClick={()=>jump("cases")}>Explore the evidence <span aria-hidden="true">↓</span></button>
             <div className="case-index"><span>{String(projects.length).padStart(2,"0")} CASE FILES</span><span>PERSONAL DOSSIER</span></div>
           </div>
-          <div className="subject-papers"><ProfileCard/><DossierCard/></div>
-          <aside className="prop-shelf" aria-label="Investigation room props"><span className="shelf-label">FIELD DESK / LOCAL TIME</span><FlipClock/><ForensicProps/><div className="shelf-edge"/></aside>
+          <div className="subject-column"><div className="subject-papers"><ProfileCard/><DossierCard/></div>
+          <aside className="prop-shelf" aria-label="Investigation room props"><span className="shelf-label">FIELD DESK / LOCAL TIME</span><FlipClock/><ForensicProps/><div className="shelf-edge"/></aside></div>
         </section>
         <section id="cases" className="case-section">
           <div className="section-heading"><div><span className="case-eyebrow">01 / PROJECT ARCHIVE</span><h2>Evidence files</h2><p>Open a folder to examine the problem, architecture and findings.</p></div><label className="case-search"><span>SEARCH THE ARCHIVE</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Project, technology, case ID…" type="search"/></label></div>
-          <div className="case-grid">{visible.map((project,i)=><div className="case-slot" key={project.id} style={{"--case-order":i}}><ManilaFolder project={project} isOpen={openFolder===project.id} onOpen={open}/></div>)}</div>
+          <div className="archive-count" aria-live="polite">{visible.length} / {projects.length} FILES</div><div className="case-grid">{visible.map((project,i)=><div className="case-slot" key={project.id} style={{"--case-order":i}}><ManilaFolder project={project} isOpen={openFolder===project.id} onOpen={open}/></div>)}</div>
           {!visible.length&&<p className="case-empty">No matching evidence. <button onClick={()=>setQuery("")}>Clear search</button></p>}
         </section>
         <section id="arsenal" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">02 / TECHNICAL INTELLIGENCE</span><h2>Skills &amp; methodology</h2></div></div><div className="arsenal-layout"><EvidenceBoard/><CognitivePillars/></div></section>
-        <section id="credentials" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">03 / VERIFIED RECORDS</span><h2>Credentials</h2></div></div><div className="credential-layout"><CertificationsStack/><div className="case-note"><span className="case-eyebrow">CHAIN OF CUSTODY</span><h3>Training &amp; certifications</h3><p>Open the pinned stack to review the original certification records.</p></div></div></section>
-        <section id="contact" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">04 / SECURE CHANNEL</span><h2>Get in touch</h2></div></div><ContactNote/></section>
+        <section id="credentials" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">03 / VERIFIED RECORDS</span><h2>Credentials</h2></div></div><div className="credential-layout"><div className="case-note"><span className="case-eyebrow">CHAIN OF CUSTODY</span><h3>Training &amp; certifications</h3><p>Open the pinned stack to review the original certification records.</p></div><CertificationsStack/></div></section>
+        <section id="contact" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">04 / SECURE CHANNEL</span><h2>Get in touch</h2><p>Connect with me about cybersecurity, research and building secure systems.</p></div><ContactNote/></div></section>
         <footer className="case-footer"><span>END OF FILE / ADITI BORKAR</span><button onClick={()=>jump("subject")}>Return to subject ↑</button></footer>
       </div>
     </main>
