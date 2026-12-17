@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { MotionConfig, motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { MotionConfig, motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ProfileCard from "./ProfileCard";
 import ManilaFolder from "./ManilaFolder";
 import EvidenceBoard from "./EvidenceBoard";
@@ -12,63 +12,68 @@ import ForensicProps from "./ForensicProps";
 import CognitivePillars from "./CognitivePillars";
 import { projects } from "../data/projects";
 
-const sections = [["subject","Subject"],["cases","Case files"],["arsenal","Arsenal"],["credentials","Credentials"],["contact","Contact"]];
-export default function CorkBoard() {
-  const [openFolder,setOpenFolder] = useState(null);
-  const [query,setQuery] = useState("");
-  const [threads,setThreads] = useState(true);
-  const [lamp,setLamp] = useState(true);
-  const room = useRef(null);
-  const [activeEvidence,setActiveEvidence] = useState(null);
-  const moveLight = e => {
-    if(e.pointerType !== "mouse" || !room.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r=room.current.getBoundingClientRect();
-    room.current.style.setProperty("--light-x", (e.clientX-r.left)+"px");
-    room.current.style.setProperty("--light-y", (e.clientY-r.top)+"px");
-    room.current.style.setProperty("--pointer-light-opacity", "1");
-  };
-  const leaveLight = () => room.current?.style.setProperty("--pointer-light-opacity","0");
-  const open = useCallback(id=>setOpenFolder(id),[]);
-  useEffect(()=>{
-    const key=e=>{if(e.key==="Escape")setOpenFolder(null)};
-    window.addEventListener("keydown",key);
-    return ()=>window.removeEventListener("keydown",key);
-  },[]);
-  const visible = projects.filter(p=>[p.name,p.caseNo,p.status,...p.tech].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  const jump=id=>document.getElementById(id)?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  return <MotionConfig reducedMotion="user">
-    <main className="cork-board-scroll redesigned-room">
-      <header className="case-toolbar">
-        <a className="case-brand" href="#subject" onClick={e=>{e.preventDefault();jump("subject")}}><span className="case-mark">AB</span><span>FIELD NOTES <small>CYB / 2026</small></span></a>
-        <nav aria-label="Portfolio sections">{sections.map(([id,label])=><button key={id} onClick={()=>jump(id)}>{label}</button>)}</nav>
-        <div className="case-controls"><button aria-pressed={threads} onClick={()=>setThreads(v=>!v)}>Threads {threads?"ON":"OFF"}</button><button aria-pressed={lamp} onClick={()=>setLamp(v=>!v)}>Lamp {lamp?"ON":"OFF"}</button></div>
-      </header>
-      <div ref={room} onPointerMove={moveLight} onPointerLeave={leaveLight} className={"cork-texture cinematic-board reimagined-board "+(lamp?"lamp-on":"lamp-off")}>
-        <div className="investigation-light" aria-hidden="true"/>
-        <div className="room-atmosphere" aria-hidden="true"><div className="room-beam"/><div className="room-ambient"/><div className="room-pointer-light"/><div className="room-dust">{Array.from({length:16},(_,i)=><i key={i} style={{"--dust-x":((i*37+13)%100)+"%","--dust-y":((i*23+9)%100)+"%","--dust-delay":(-i*1.17)+"s","--dust-duration":(12+i%7)+"s"}}/>)}</div></div>
-        {threads&&<RedStrings activeEvidence={activeEvidence}/>}
-        <section id="subject" className="case-hero">
-          <motion.div className="case-intro" initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.65,ease:[.22,1,.36,1]}}>
-            <div className="case-eyebrow"><span className="case-led"/> ACTIVE INVESTIGATION / PERSONAL ARCHIVE</div>
-            <h1>Aditi Borkar<span>.</span></h1>
-            <p className="case-subtitle">Cybersecurity · Digital forensics · Systems engineering</p>
-            <p>Every system leaves a trace. My work explores how systems operate, how they fail, and how to defend them.</p>
-            <button className="case-primary" onClick={()=>jump("cases")}>Explore the evidence <span aria-hidden="true">↓</span></button>
-            <div className="case-index"><span>{String(projects.length).padStart(2,"0")} CASE FILES</span><span>PERSONAL DOSSIER</span></div>
-          </motion.div>
-          <div className="subject-column"><div className="subject-papers"><ProfileCard/><DossierCard/></div>
-          <aside className="prop-shelf" aria-label="Investigation room props"><span className="shelf-label">FIELD DESK / LOCAL TIME</span><FlipClock/><ForensicProps/><div className="shelf-edge"/></aside></div>
-        </section>
-        <section id="cases" className="case-section">
-          <div className="section-heading"><div><span className="case-eyebrow">01 / PROJECT ARCHIVE</span><h2>Evidence files</h2><p>Open a folder to examine the problem, architecture and findings.</p></div><label className="case-search"><span>SEARCH THE ARCHIVE</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Project, technology, case ID…" type="search"/></label></div>
-          <div className="archive-count" aria-live="polite">{visible.length} / {projects.length} FILES</div><div className="case-grid">{visible.map((project,i)=><motion.div className="case-slot" key={project.id} style={{"--case-order":i}} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{duration:.48,delay:(i%3)*.07}} onHoverStart={()=>setActiveEvidence("folder-"+project.id)} onHoverEnd={()=>setActiveEvidence(null)} onFocus={()=>setActiveEvidence("folder-"+project.id)} onBlur={()=>setActiveEvidence(null)}><ManilaFolder project={project} isOpen={openFolder===project.id} onOpen={open}/></motion.div>)}</div>
-          {!visible.length&&<p className="case-empty">No matching evidence. <button onClick={()=>setQuery("")}>Clear search</button></p>}
-        </section>
-        <section id="arsenal" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">02 / TECHNICAL INTELLIGENCE</span><h2>Skills &amp; methodology</h2></div></div><div className="arsenal-layout"><EvidenceBoard/><CognitivePillars/></div></section>
-        <section id="credentials" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">03 / VERIFIED RECORDS</span><h2>Credentials</h2></div></div><div className="credential-layout"><div className="case-note"><span className="case-eyebrow">CHAIN OF CUSTODY</span><h3>Training &amp; certifications</h3><p>Open the pinned stack to review the original certification records.</p></div><CertificationsStack/></div></section>
-        <section id="contact" className="case-section"><div className="section-heading"><div><span className="case-eyebrow">04 / SECURE CHANNEL</span><h2>Get in touch</h2><p>Connect with me about cybersecurity, research and building secure systems.</p></div><ContactNote/></div></section>
-        <footer className="case-footer"><span>END OF FILE / ADITI BORKAR</span><button onClick={()=>jump("subject")}>Return to subject ↑</button></footer>
+const rooms = {subject:"Subject dossier",cases:"Project archive",arsenal:"Field notebook",credentials:"Credentials",contact:"Contact"};
+const spring = {type:"spring",stiffness:145,damping:22,mass:1.1};
+function Cabinet({open,onOpen}) {
+  return <motion.button type="button" className="physical-cabinet" onClick={onOpen} aria-expanded={open} aria-label="Open project archive" whileHover={{y:-3}} whileTap={{scale:.985}}>
+    <span className="cabinet-top"/><span className="cabinet-title">EVIDENCE ARCHIVE</span>
+    <span className="cabinet-cavity"><span className="cabinet-files">{projects.slice(0,6).map((p,i)=><motion.span key={p.id} className="cabinet-file" style={{"--file-i":i}} animate={{y:open?-13:0,rotate:open?(i-2)*1.8:0}} transition={{...spring,delay:open?.04*i:0}}>{p.caseNo}</motion.span>)}</span></span>
+    <motion.span className="cabinet-drawer" animate={{y:open?46:0,scale:open?1.045:1}} transition={spring}><span className="drawer-label">01 / CASE FILES</span><span className="drawer-handle"/><span className="drawer-lock"/></motion.span>
+    <span className="cabinet-bottom"><span className="drawer-label">INDEX / {projects.length} RECORDS</span><span className="drawer-handle"/></span>
+    <span className="object-caption">Open project archive <b>↗</b></span>
+  </motion.button>;
+}
+export default function CorkBoard(){
+  const [view,setView]=useState(null);
+  const [openFolder,setOpenFolder]=useState(null);
+  const [query,setQuery]=useState("");
+  const [lamp,setLamp]=useState(true);
+  const [threads,setThreads]=useState(true);
+  const [hover,setHover]=useState(null);
+  const [opening,setOpening]=useState(false);
+  const room=useRef(null), timer=useRef(null), previousFocus=useRef(null), panel=useRef(null);
+  const reduce=useReducedMotion();
+  const visible=projects.filter(p=>[p.name,p.caseNo,p.status,...p.tech].join(" ").toLowerCase().includes(query.toLowerCase().trim()));
+  function go(next){
+    clearTimeout(timer.current);previousFocus.current=document.activeElement;
+    if(next==="cases"&&!reduce){setOpening(true);timer.current=setTimeout(()=>{setView(next);setOpening(false)},480);}
+    else {setOpening(false);setView(next)}
+    setOpenFolder(null);setQuery("");
+  }
+  function back(){clearTimeout(timer.current);setOpening(false);setOpenFolder(null);setView(null);requestAnimationFrame(()=>previousFocus.current?.focus());}
+  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  useEffect(()=>{if(view)panel.current?.focus()},[view]);
+  useEffect(()=>{const key=e=>{if(e.key==="Escape"){if(openFolder)setOpenFolder(null);else if(view||opening)back();}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key)},[view,openFolder,opening]);
+  function move(e){if(reduce||e.pointerType!=="mouse"||!room.current)return;const r=room.current.getBoundingClientRect();room.current.style.setProperty("--light-x",e.clientX-r.left+"px");room.current.style.setProperty("--light-y",e.clientY-r.top+"px");room.current.style.setProperty("--pointer-light-opacity","1");}
+  return <MotionConfig reducedMotion="user"><main className="investigation-room">
+    <header className="room-header"><button className="room-brand" onClick={back}>AB <span> / INVESTIGATION ROOM</span></button><nav aria-label="Quick access">{Object.entries(rooms).map(([id,label])=><button key={id} aria-current={view===id?"page":undefined} onClick={()=>go(id)}>{label}</button>)}</nav><div className="room-switches"><button aria-pressed={threads} onClick={()=>setThreads(x=>!x)}>Threads</button><button aria-pressed={lamp} onClick={()=>setLamp(x=>!x)}>Lamp</button></div></header>
+    <div ref={room} onPointerMove={move} onPointerLeave={()=>room.current?.style.setProperty("--pointer-light-opacity","0")} className={"room-stage "+(lamp?"lamp-on":"lamp-off")}>
+      <div className="room-wall"/><div className="room-window" aria-hidden="true"><div className="rain-glass"/><div className="window-cross"/></div>
+      <button className="hanging-lamp" aria-label={lamp?"Switch lamp off":"Switch lamp on"} aria-pressed={lamp} onClick={()=>setLamp(x=>!x)}><span className="lamp-wire"/><span className="lamp-shade"/><span className="lamp-bulb"/></button>
+      <div className="room-atmosphere" aria-hidden="true"><div className="room-beam"/><div className="room-ambient"/><div className="room-pointer-light"/><div className="room-dust">{Array.from({length:22},(_,i)=><i key={i} style={{"--dust-x":(i*37%100)+"%","--dust-y":(i*23%100)+"%","--dust-delay":-i*1.17+"s","--dust-duration":12+i%7+"s"}}/>)}</div></div>
+      <div className="room-composition">
+        <motion.section className="room-board cork-texture cinematic-board" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:.6}}>
+          <div className="room-board-heading"><span><i className="case-led"/> ACTIVE INVESTIGATION</span><span>CYB / 2026</span></div>
+          <div className="room-board-grid"><div className="room-identity"><div className="case-eyebrow">SUBJECT / 001</div><h1>Aditi<br/>Borkar<span>.</span></h1><p>Cybersecurity · Digital forensics · Systems engineering</p><button className="room-paper-button" onClick={()=>go("subject")}>Read subject dossier ↗</button><button className="room-text-link" onClick={()=>go("cases")}>Explore {projects.length} case files →</button></div><div className="room-pinned"><ProfileCard/><DossierCard/></div></div>
+          {threads&&<RedStrings activeEvidence={hover}/>}
+        </motion.section>
+        <motion.aside className="room-cabinet-zone" initial={{opacity:0,x:18}} animate={{opacity:1,x:0}} transition={{duration:.65,delay:.12}}><span className="room-zone-label">02 / CLASSIFIED RECORDS</span><Cabinet open={opening||view==="cases"} onOpen={()=>go("cases")}/></motion.aside>
+        <div className="room-desk"><div className="desk-surface"/><div className="desk-props"><FlipClock/><ForensicProps/></div>
+          <motion.button className="desk-notebook" onClick={()=>go("arsenal")} whileHover={{rotate:-3,y:-6}} whileTap={{scale:.98}}><span>FIELD NOTES</span><strong>Skills &amp;<br/>methodology</strong><small>OPEN NOTEBOOK ↗</small></motion.button>
+          <motion.button className="desk-credentials" onClick={()=>go("credentials")} whileHover={{rotate:2,y:-6}}><span>VERIFIED RECORDS</span><strong>Credentials</strong><small>REVIEW STACK ↗</small></motion.button>
+          <motion.button className="desk-contact" onClick={()=>go("contact")} whileHover={{y:-5,rotate:0}}><span>SECURE CHANNEL</span><strong>Contact</strong><small>GET IN TOUCH ↗</small></motion.button>
+        </div>
       </div>
-    </main>
-  </MotionConfig>;
+      <div className="room-status"><span>FIELD OFFICE / INTERACTIVE PORTFOLIO</span><span>SELECT AN OBJECT TO INVESTIGATE</span></div>
+    </div>
+    <AnimatePresence mode="wait">{view&&<motion.div key={view} className="room-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={rooms[view]} className="room-detail" initial={{opacity:0,scale:.94,y:24}} animate={{opacity:1,scale:1,y:0}} exit={{opacity:0,scale:.96,y:15}} transition={spring}>
+      <header className="detail-header"><button onClick={back}>← Back to room</button><span>FIELD OFFICE / {rooms[view].toUpperCase()}</span><button onClick={back} aria-label="Close">✕</button></header>
+      <div className="detail-content">
+      {view==="cases"&&<><div className="detail-heading"><div><span className="case-eyebrow">CLASSIFIED ARCHIVE</span><h2>Case files</h2><p>Select a folder to examine the investigation.</p></div><label className="case-search"><span>SEARCH RECORDS</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Project or technology…"/></label></div><div className="archive-count">{visible.length} / {projects.length} RECORDS</div><div className="case-grid">{visible.map((p,i)=><motion.div className="case-slot" key={p.id} initial={{opacity:0,y:25,rotateX:-8}} animate={{opacity:1,y:0,rotateX:0}} transition={{...spring,delay:Math.min(i*.065,.45)}}><ManilaFolder project={p} isOpen={openFolder===p.id} onOpen={setOpenFolder}/></motion.div>)}</div>{!visible.length&&<button className="room-paper-button" onClick={()=>setQuery("")}>No results — clear search</button>}</>}
+      {view==="subject"&&<><h2>Subject dossier</h2><div className="detail-papers"><ProfileCard/><DossierCard/></div></>}
+      {view==="arsenal"&&<><h2>Field notebook</h2><div className="arsenal-layout"><EvidenceBoard/><CognitivePillars/></div></>}
+      {view==="credentials"&&<><h2>Verified credentials</h2><p>Open the original certification stack.</p><div className="detail-papers"><CertificationsStack/></div></>}
+      {view==="contact"&&<><h2>Secure channel</h2><div className="detail-papers"><ContactNote/></div></>}
+      </div></motion.section></motion.div>}</AnimatePresence>
+  </main></MotionConfig>;
 }
