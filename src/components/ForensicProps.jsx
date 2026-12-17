@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import PushPin from "./PushPin";
+
 
 // ── Steaming Coffee Mug Prop ──────────────────────────────────────────────────
 function CoffeeMug() {
@@ -139,7 +139,7 @@ export default function ForensicProps() {
       {/* Steaming Coffee Mug - resting next to the clock */}
       <div id="coffee-mug" className="absolute" style={{ top: 140, left: "calc(50% + 97px)", zIndex: 15 }}>
         <CoffeeMug />
-        <span className="mug-thread-anchor" data-thread-anchor aria-hidden="true" />
+
       </div>
     </>
   );
