@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import PushPin from "./PushPin";
+
 
 // ── Steaming Coffee Mug Prop ──────────────────────────────────────────────────
 function CoffeeMug() {
@@ -49,17 +49,17 @@ function CoffeeMug() {
 
       {/* Mug Body container */}
       <motion.div
-        whileHover={{ y: -3, rotate: 1 }}
+        whileHover={{ scale: 1.04 }}
         style={{
           width: 54,
           height: 48,
-          background: "linear-gradient(135deg, #7c2d12 0%, #451a03 100%)", // warm coffee-red brown
+          background: "linear-gradient(105deg, #32170e 0%, #9a5437 24%, #6d3020 48%, #32150c 95%)", // warm coffee-red brown
           border: "2px solid #290f02",
           borderRadius: "0 0 16px 16px",
           position: "absolute",
           bottom: 12,
           left: 10,
-          boxShadow: "3px 4px 10px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.08)",
+          boxShadow: "8px 12px 15px rgba(0,0,0,0.65), inset 2px 0 4px rgba(255,220,170,0.22)",
           zIndex: 8,
         }}
       >
@@ -72,7 +72,8 @@ function CoffeeMug() {
           height: 24,
           border: "2px solid #290f02",
           borderRadius: "10px 0 0 10px",
-          background: "#5a200c",
+          background: "transparent",
+          boxShadow: "inset 2px 0 2px #b36c46, -2px 2px 3px #241008",
           zIndex: -1,
         }} />
 
@@ -136,8 +137,9 @@ export default function ForensicProps() {
   return (
     <>
       {/* Steaming Coffee Mug - resting next to the clock */}
-      <div className="absolute" style={{ top: 140, left: "calc(50% + 97px)", zIndex: 15 }}>
+      <div id="coffee-mug" className="absolute" style={{ top: 140, left: "calc(50% + 97px)", zIndex: 15 }}>
         <CoffeeMug />
+
       </div>
     </>
   );
