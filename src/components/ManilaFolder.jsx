@@ -80,11 +80,16 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
         id={`folder-${project.id}`}
         className="absolute"
         style={{ ...style, zIndex: isOpen ? 60 : 10, cursor: "pointer" }}
-        initial={{ opacity: 0, scale: 0.86 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.32, delay: 0.06 }}
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 150, damping: 19, delay: 0.12 }}
         whileHover={!isOpen ? { y: -8, transition: { duration: 0.16 } } : {}}
         onClick={toggle}
+        role="button"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        aria-label={`Open evidence file: ${project.name}`}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}
       >
         <div style={{ position: "relative" }}>
           {/* Push pin */}
