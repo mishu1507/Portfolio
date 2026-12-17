@@ -51,13 +51,13 @@ export default function CorkBoard() {
 
   return (
     <div
-      className="cork-board-scroll"
+      className="cork-board-scroll" tabIndex={0} aria-label="Investigation portfolio board; scroll to explore evidence"
       style={{ width: "100vw", height: "100vh", overflowX: "auto", overflowY: "auto" }}
     >
       {/* ── Main cork board canvas ── */}
       <div
-        className="cork-texture"
-        style={{ minWidth: 1300, minHeight: boardH, width: "100%", position: "relative" }}
+        className="cork-texture cinematic-board"
+        style={{ minWidth: 1480, minHeight: boardH, width: "100%", position: "relative" }}
       >
 
         {/* Vignette overlay */}
@@ -68,6 +68,7 @@ export default function CorkBoard() {
 
         {/* Blood splatter layer — sits above cork, below all cards */}
         <BloodSplatter boardHeight={boardH} />
+        <div className="investigation-light" aria-hidden="true" />
 
         {/* Board header label */}
         <motion.div
@@ -78,8 +79,8 @@ export default function CorkBoard() {
         >
           <div style={{
             fontFamily: "'Special Elite', cursive",
-            fontSize: "0.52rem",
-            color: "rgba(26,18,8,0.42)",
+            fontSize: "0.72rem",
+            color: "#e5cda0",
             letterSpacing: "0.28em",
             textTransform: "uppercase",
           }}>
@@ -108,7 +109,7 @@ export default function CorkBoard() {
           left: COL_OFF,
           fontFamily: "'Special Elite', cursive",
           fontSize: "0.75rem",
-          color: "rgba(245,235,200,0.35)",
+          color: "rgba(245,235,200,0.85)",
           letterSpacing: "0.22em",
           textTransform: "uppercase",
           zIndex: 8,
@@ -186,7 +187,7 @@ export default function CorkBoard() {
             textAlign: "center",
             fontFamily: "'Special Elite', cursive",
             fontSize: "0.75rem",
-            color: "rgba(245,235,200,0.35)",
+            color: "rgba(245,235,200,0.85)",
             letterSpacing: "0.22em",
             textTransform: "uppercase",
             zIndex: 8,
