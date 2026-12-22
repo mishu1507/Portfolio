@@ -14,7 +14,7 @@ const CONNECTIONS = [
 ];
 
 
-export default function RedStrings() {
+export default function RedStrings({activeEvidence}) {
   const svg = useRef(null);
   const [paths, setPaths] = useState([]);
   useEffect(() => {
@@ -50,10 +50,10 @@ export default function RedStrings() {
     return () => { clearInterval(timer); cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize",schedule); board?.removeEventListener("pointerover",schedule); board?.removeEventListener("pointerout",schedule); };
   }, []);
   return <svg ref={svg} aria-hidden="true" className="investigation-threads" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none",overflow:"visible"}}>
-    {paths.map(({d,from,to},i)=><g key={from+to} className="thread-strand" style={{animationDelay:`${i*65}ms`}}>
+    {paths.map(({d,from,to},i)=><g key={from+to} className={"thread-strand "+(activeEvidence===from||activeEvidence===to?"thread-active":"")} style={{animationDelay:`${i*65}ms`}}>
       <path d={d} fill="none" stroke="#1b0805" strokeWidth="4" opacity=".65" transform="translate(2 3)" />
       <path d={d} fill="none" stroke="#8d171a" strokeWidth="2.5" strokeLinecap="round" />
-      <path d={d} fill="none" stroke="#e65d47" strokeWidth=".8" strokeDasharray="2 2" opacity=".8" />
+      <path className="thread-highlight" d={d} fill="none" stroke="#e65d47" strokeWidth=".8" strokeDasharray="2 2" opacity=".8" />
     </g>)}
   </svg>;
 }

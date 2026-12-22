@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import PushPin from "./PushPin";
@@ -78,7 +79,7 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
       ═══════════════════════════════════════════════════════ */}
       <motion.div
         id={`folder-${project.id}`}
-        className="absolute"
+        className="absolute evidence-file"
         style={{ ...style, zIndex: isOpen ? 60 : 10, cursor: "pointer" }}
         initial={{ opacity: 0, scale: 0.94, y: 18 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -118,26 +119,26 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
           </div>
 
           {/* 3-D perspective wrapper */}
-          <div style={{ perspective: "1200px", transformStyle: "preserve-3d", width: 240 }}>
+          <div style={{ perspective: "1200px", transformStyle: "preserve-3d", width: "100%" }}>
 
             {/* Back panel */}
             <div style={{
-              width: 240, minHeight: 290,
+              width: 240, minHeight: 232,
               background: FOLDER_BACK,
               borderRadius: "2px 8px 8px 2px",
               boxShadow: "6px 7px 22px rgba(0,0,0,0.7), 2px 2px 6px rgba(0,0,0,0.4)",
               position: "relative",
-              transform: `rotate(${project.rotation}deg)`,
+              transform: "none",
             }}>
 
               {/* Front face info (visible when closed) — project preview */}
               {!isOpen && (
-                <div style={{ position: "absolute", inset: 0, padding: "18px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between", zIndex: 1 }}>
+                <div style={{ position: "absolute", inset: 0, padding: "18px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between", zIndex: 2, pointerEvents: "none" }}>
                   {/* Classification badge */}
                   <div style={{
                     alignSelf: "flex-start",
                     fontFamily: "'Special Elite', cursive",
-                    fontSize: "0.58rem",
+                    fontSize: "0.72rem",
                     color: "rgba(245,235,200,0.82)",
                     letterSpacing: "0.14em",
                     textTransform: "uppercase",
@@ -152,7 +153,7 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
                   <div>
                     <div style={{
                       fontFamily: "'Special Elite', cursive",
-                      fontSize: "1.2rem",
+                      fontSize: "1.4rem",
                       color: "rgba(245,235,200,0.95)",
                       lineHeight: 1.25,
                       marginBottom: 7,
@@ -160,6 +161,7 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
                     }}>
                       {project.name}
                     </div>
+                    <p className="file-summary">{project.description}</p>
                     {/* First 3 tech tags */}
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                       {project.tech.slice(0, 3).map(t => (
@@ -179,10 +181,10 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-                    <div style={{ fontFamily: "'Special Elite', cursive", fontSize: "0.58rem", color: "rgba(245,235,200,0.4)", letterSpacing: "0.1em" }}>
+                    <div style={{ fontFamily: "'Special Elite', cursive", fontSize: "0.58rem", color: "rgba(245,235,200,0.85)", letterSpacing: "0.1em" }}>
                       {project.caseNo}
                     </div>
-                    <div style={{ fontFamily: "'Courier Prime', monospace", fontSize: "0.58rem", color: "rgba(245,235,200,0.38)" }}>
+                    <div style={{ fontFamily: "'Courier Prime', monospace", fontSize: "0.58rem", color: "rgba(245,235,200,0.9)" }}>
                       ▸ click to open
                     </div>
                   </div>
@@ -216,7 +218,7 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
       {/* ═══════════════════════════════════════════════════════
           FULL CASE-FILE MODAL — slides in from top when open
       ═══════════════════════════════════════════════════════ */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {isOpen && (
           <>
             {/* Dimmer */}
@@ -231,9 +233,10 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
             {/* Case-file panel — fixed, starts near top, scrolls internally */}
             <motion.div
               key={`cf-${project.id}`}
-              initial={{ opacity: 0, y: -30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
+              role="dialog" aria-modal="true" aria-label={project.name} className="case-file-dialog"
+              initial={{ opacity: 0, y: -30, x: "-50%" }}
+              animate={{ opacity: 1, y: 0, x: "-50%" }}
+              exit={{ opacity: 0, y: -20, x: "-50%" }}
               transition={{ duration: 0.32, ease: [0.2, 0, 0.1, 1] }}
               style={{
                 position: "fixed",
@@ -411,7 +414,7 @@ export default function ManilaFolder({ project, isOpen, onOpen, style = {} }) {
             </motion.div>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </>
   );
 }

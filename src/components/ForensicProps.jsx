@@ -1,10 +1,11 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 
 // ── Steaming Coffee Mug Prop ──────────────────────────────────────────────────
 function CoffeeMug() {
   // 3 steam trails with staggered delays
-  const steamTrails = [0, 1, 2];
+  const steamTrails = [0, 1, 2, 3];
+  const reduce = useReducedMotion();
 
   return (
     <div style={{ position: "relative", width: 80, height: 90 }}>
@@ -24,21 +25,22 @@ function CoffeeMug() {
           <motion.div
             key={i}
             initial={{ y: 5, opacity: 0, scale: 0.8 }}
-            animate={{
-              y: [-12, -45],
+            animate={reduce ? { opacity: 0 } : {
+              x: [0, 5, -4, 9],
+              y: [0, -16, -35, -55],
               opacity: [0, 0.7, 0.4, 0],
               scale: [0.8, 1.2, 1.5, 1.1],
               skewX: [0, i % 2 === 0 ? 12 : -12, 0],
             }}
             transition={{
-              duration: 2.2,
-              repeat: Infinity,
+              duration: 3.8,
+              repeat: reduce ? 0 : Infinity,
               ease: "easeInOut",
-              delay: i * 0.7,
+              delay: i * 0.85,
             }}
             style={{
-              width: 3,
-              height: 25,
+              width: 5,
+              height: 30,
               background: "linear-gradient(to top, rgba(245,235,200,0.5), rgba(245,235,200,0.05))",
               borderRadius: "50%",
               filter: "blur(1.5px)",
